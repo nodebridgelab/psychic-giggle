@@ -67,16 +67,17 @@ section.blk{padding:34px 0}
 .face{position:absolute;inset:0;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#fff;font-weight:800;font-size:.85rem;text-align:center;padding:8px;backface-visibility:hidden;background:var(--a1);box-shadow:inset -5px -5px 10px var(--a1d),inset 5px 5px 10px var(--a1l)}
 .face i{font-style:normal;font-size:2rem}
 /* 3D shelf */
-.shelf{display:flex;gap:26px;overflow-x:auto;padding:30px 20px 44px;perspective:900px;scrollbar-width:none;position:relative}
+.shelf{display:flex;gap:26px;overflow-x:auto;padding:30px 20px 0;perspective:900px;scrollbar-width:none;position:relative}
 .shelf::-webkit-scrollbar{display:none}
-.shelfwrap{position:relative}
-.shelfwrap::after{content:"";position:absolute;left:10px;right:10px;bottom:20px;height:16px;border-radius:10px;background:var(--cd);box-shadow:4px 4px 9px var(--lo),-3px -3px 8px var(--hi)}
-.bk{flex:none;width:92px;height:136px;position:relative;transform-style:preserve-3d;transform:rotateY(-32deg);transition:transform .5s;display:block;margin-right:8px}
+.shelfwrap{position:relative;padding-bottom:60px}
+.shelfwrap::after{content:"";position:absolute;left:10px;right:10px;bottom:38px;height:16px;border-radius:10px;background:var(--cd);box-shadow:4px 4px 9px var(--lo),-3px -3px 8px var(--hi);z-index:0}
+.bk{flex:none;width:92px;position:relative;transform-style:preserve-3d;transform:rotateY(-32deg);transition:transform .5s;display:flex;flex-direction:column;align-items:center;margin-right:8px}
 .bk:hover,.bk:focus-visible{transform:rotateY(-4deg) translateY(-12px)}
+.bk-book{width:92px;height:136px;position:relative;transform-style:preserve-3d;flex-shrink:0}
 .bk .f{position:absolute;inset:0;border-radius:6px 14px 14px 6px;background:var(--a1);color:#fff;padding:10px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:var(--serif);font-weight:800;font-size:.8rem;box-shadow:inset -4px -4px 8px var(--a1d),inset 4px 4px 8px var(--a1l)}
 .bk .f i{font-style:normal;font-size:1.7rem;margin-bottom:6px}
 .bk .s{position:absolute;top:0;bottom:0;width:22px;right:-11px;transform:rotateY(90deg);background:var(--a1d);border-radius:0 6px 6px 0}
-.bkname{position:absolute;top:150px;left:0;width:110px;font-size:.72rem;font-weight:800;text-align:center;opacity:.8;transform:translateX(-8px)}
+.bkname{display:block;width:110px;font-size:.68rem;font-weight:800;text-align:center;opacity:.75;margin-top:8px;line-height:1.3;padding:0 4px;position:relative;z-index:1}
 /* cards */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
 .bcard{padding:16px;display:flex;gap:14px;align-items:center;transition:transform .25s}
@@ -183,6 +184,19 @@ html[data-dm="1"] body{background:var(--bg);color:var(--tx)}
 .notif-btn{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:.82rem;padding:8px 15px;border-radius:20px;background:var(--cd);color:var(--tx);box-shadow:4px 4px 8px var(--lo),-3px -3px 7px var(--hi);cursor:pointer;border:none;font-family:inherit;transition:.2s}
 .notif-btn:hover{transform:translateY(-1px)}
 .notif-btn[data-on="1"]{background:var(--a1);color:#fff;box-shadow:inset -3px -3px 6px var(--a1d),inset 3px 3px 6px var(--a1l)}
+/* FILE UPLOADS */
+.upzone{border:2.5px dashed var(--a1);border-radius:18px;padding:36px 20px;text-align:center;cursor:pointer;transition:.2s;background:var(--cd);position:relative}
+.upzone.drag{border-color:var(--a2);background:var(--hi)}
+.upzone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upzone .upicon{font-size:2.4rem;margin-bottom:10px}
+.upzone .uplabel{font-weight:800;font-size:1rem;margin-bottom:4px}
+.upzone .upsub{font-size:.8rem;opacity:.6}
+.upfile{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--cd);box-shadow:4px 4px 9px var(--lo),-3px -3px 7px var(--hi);margin-bottom:10px}
+.upfile .upfi{font-size:1.6rem;flex-shrink:0}
+.upfile .upfn{font-weight:700;font-size:.9rem;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.upfile .upfm{font-size:.75rem;opacity:.6}
+.upfile .upfdl{margin-left:auto;display:flex;gap:8px}
+.upbar{height:5px;border-radius:4px;background:var(--a1);margin-top:6px;transition:width .3s}
 </style>
 <link rel="canonical" href="https://storyverse-reads.netlify.app/"><meta property="og:url" content="https://storyverse-reads.netlify.app/"><script type="application/ld+json" id="ld0">{"@context": "https://schema.org", "@type": "WebSite", "name": "STORYVERSE", "url": "https://storyverse-reads.netlify.app/"}</script></head>
 <body>
@@ -192,12 +206,12 @@ html[data-dm="1"] body{background:var(--bg);color:var(--tx)}
     <button class="dm-btn" id="dmBtn" onclick="toggleDark()" aria-label="Toggle dark mode">🌙</button>
     <button class="notif-btn" id="notifBtn" onclick="toggleNotif()" aria-label="Weekly story notifications">🔔</button>
     <a class="bt soft" href="#/library" style="padding:9px 16px">&#9825; Library</a></div>
-  <div class="srch"><input class="in" id="q" type="search" placeholder="Search stories or moods" aria-label="Search stories" autocomplete="off" maxlength="80"><div class="cd sug" id="sug" role="listbox"></div></div>
+  <div class="srch"><input class="in" id="q" type="search" placeholder="Find a story that feels right" aria-label="Search stories" autocomplete="off" maxlength="80"><div class="cd sug" id="sug" role="listbox"></div></div>
   <nav class="cats" id="cats" aria-label="Categories"></nav>
 </div></header>
 <main id="app"><div style="max-width:900px;margin:0 auto;padding:20px"><h1>STORYVERSE</h1><p>Original stories to read and listen to, in every mood.</p><p>STORYVERSE is a small library of original fiction told in short chapters. Pick a mood, open a story, and read on your phone or let a voice read it aloud. Every category has its own colours, from candy-bright casual stories to quiet mint-green tales of healing, and a story guide can suggest what to read next.</p><h2>Categories</h2><ul><li><a href="/category/casual/">Casual</a></li><li><a href="/category/romance/">Romance</a></li><li><a href="/category/business/">Business</a></li><li><a href="/category/sad/">Sad &amp; Healing</a></li><li><a href="/category/mystery/">Mystery &amp; Adventure</a></li></ul><h2>Stories</h2><ul><li><a href="/book/tuesday-tiffin/">The Tuesday Tiffin Club</a></li><li><a href="/book/monsoon-platform/">Monsoon at Platform Nine</a></li><li><a href="/book/sixth-floor/">The Sixth Floor Gamble</a></li><li><a href="/book/river-kept/">What the River Kept</a></li><li><a href="/book/last-lighthouse/">The Last Lighthouse of Kanyakumari</a></li><li><a href="/book/silent-city/">Letters from a Silent City</a></li><li><a href="/book/casual-the-last-samosa/">The Last Samosa</a></li><li><a href="/book/casual-the-wall-between-us/">The Wall Between Us</a></li><li><a href="/book/casual-chai-for-the-whole-lane/">Chai for the Whole Lane</a></li><li><a href="/book/casual-grandpa-learns-to-text/">Grandpa Learns to Text</a></li><li><a href="/book/casual-the-tiffin-mixup/">The Tiffin Mix-Up</a></li><li><a href="/book/casual-the-plant-lady/">The Plant Lady</a></li><li><a href="/book/casual-the-sunday-market/">The Sunday Market</a></li><li><a href="/book/casual-the-wrong-delivery/">The Wrong Delivery</a></li><li><a href="/book/casual-power-cut-at-eleven/">Power Cut at Eleven</a></li><li><a href="/book/casual-the-borrower/">The Borrower</a></li><li><a href="/book/casual-late-night-chai-stall/">Late Night Chai Stall</a></li><li><a href="/book/casual-novel-the-fourth-floor-club/">The Fourth Floor Club</a></li><li><a href="/book/sad-the-unsent-letters/">The Unsent Letters</a></li><li><a href="/book/sad-monsoon-tenant/">Monsoon Tenant</a></li><li><a href="/book/sad-the-empty-swing/">The Empty Swing</a></li><li><a href="/book/sad-the-last-voicemail/">The Last Voicemail</a></li><li><a href="/book/sad-the-cricket-bat/">The Cricket Bat</a></li><li><a href="/book/sad-a-chair-at-the-table/">A Chair at the Table</a></li><li><a href="/book/sad-the-forwarded-joke/">The Forwarded Joke</a></li><li><a href="/book/sad-moving-day/">Moving Day</a></li><li><a href="/book/sad-the-yellow-scooter/">The Yellow Scooter</a></li><li><a href="/book/sad-retirement-speech/">Retirement Speech</a></li><li><a href="/book/sad-the-bench-by-the-lake/">The Bench by the Lake</a></li><li><a href="/book/sad-novel-the-year-of-small-goodbyes/">The Year of Small Goodbyes</a></li><li><a href="/book/romance-the-carpool/">The Carpool</a></li><li><a href="/book/romance-second-attempt/">Second Attempt</a></li><li><a href="/book/romance-the-library-fine/">The Library Fine</a></li><li><a href="/book/romance-rainy-season-neighbour/">Rainy Season Neighbour</a></li><li><a href="/book/romance-the-wedding-guest/">The Wedding Guest</a></li><li><a href="/book/romance-translated-letters/">Translated Letters</a></li><li><a href="/book/romance-the-dog-walker/">The Dog Walker</a></li><li><a href="/book/romance-the-long-train/">The Long Train</a></li><li><a href="/book/romance-an-accidental-number/">An Accidental Number</a></li><li><a href="/book/romance-the-kolkata-bookshop/">The Kolkata Bookshop</a></li><li><a href="/book/romance-novel-the-whole-year-round/">The Whole Year Round</a></li><li><a href="/book/business-the-reference-call/">The Reference Call</a></li><li><a href="/book/business-notice-period/">Notice Period</a></li><li><a href="/book/business-the-last-all-hands/">The Last All-Hands</a></li><li><a href="/book/business-the-office-dog/">The Office Dog</a></li><li><a href="/book/business-the-exit-interview/">The Exit Interview</a></li><li><a href="/book/business-the-pivot-call/">The Pivot Call</a></li><li><a href="/book/business-the-first-hire/">The First Hire</a></li><li><a href="/book/business-the-retainer/">The Retainer</a></li><li><a href="/book/business-the-acquisition-offer/">The Acquisition Offer</a></li><li><a href="/book/business-the-intern-problem/">The Intern Problem</a></li><li><a href="/book/business-novel-the-second-desk/">The Second Desk</a></li><li><a href="/book/mystery-the-clock-winder-of-fort-kochi/">The Clock Winder of Fort Kochi</a></li><li><a href="/book/mystery-a-letter-for-miss-dsouza/">A Letter for Miss D&#x27;Souza</a></li><li><a href="/book/mystery-the-tea-auction-theft/">The Tea Auction Theft</a></li><li><a href="/book/mystery-seven-steps-to-dzongri/">Seven Steps to Dzongri</a></li><li><a href="/book/mystery-the-quiet-inspector-of-lucknow/">The Quiet Inspector of Lucknow</a></li><li><a href="/book/mystery-night-ferry-to-port-blair/">Night Ferry to Port Blair</a></li><li><a href="/book/mystery-the-stepwell-cipher/">The Stepwell Cipher</a></li><li><a href="/book/mystery-the-keepers-missing-page/">The Keeper&#x27;s Missing Page</a></li><li><a href="/book/mystery-the-vanishing-painter/">The Vanishing Painter</a></li><li><a href="/book/mystery-the-inheritance-map/">The Inheritance Map</a></li><li><a href="/book/mystery-the-witness-tree/">The Witness Tree</a></li><li><a href="/book/mystery-novel-the-postmaster-of-ahmedabad/">The Postmaster of Ahmedabad</a></li></ul><h2>From the library</h2><p><strong><a href="/book/tuesday-tiffin/">The Tuesday Tiffin Club</a></strong>: Five strangers on the fourth floor of a Pune software office swap lunch boxes every Tuesday. By the third week they are swapping secrets too.</p><p><strong><a href="/book/monsoon-platform/">Monsoon at Platform Nine</a></strong>: Two commuters, one delayed local train, and a shared umbrella that neither of them can afford to return.</p><p><strong><a href="/book/sixth-floor/">The Sixth Floor Gamble</a></strong>: A bootstrapped founder has ninety days of cash, one impossible client, and a board that wants a miracle by quarter-end.</p><p><strong><a href="/book/river-kept/">What the River Kept</a></strong>: After her father&#x27;s death, Lakshmi returns to a Kerala village to scatter his ashes and finds the river has been keeping things for her.</p><p><strong><a href="/book/last-lighthouse/">The Last Lighthouse of Kanyakumari</a></strong>: A marine archaeologist returns to a decommissioned lighthouse to learn why three ships vanished in its final year of operation.</p><p><strong><a href="/book/silent-city/">Letters from a Silent City</a></strong>: In 1946 Shimla, a postal clerk inherits a sack of undelivered letters, all addressed to a street that burned down in 1932.</p><p><a href="/about/">About</a> · <a href="/contact/">Contact</a> · <a href="/blog/">Blog</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></p></div></main>
-<footer><div class="wrap">STORYVERSE &middot; original stories to read and listen to &middot; your progress and favourites are saved in this browser &middot; <a href="/about/" style="text-decoration:underline">About</a> &middot; <a href="/contact/" style="text-decoration:underline">Contact</a> &middot; <a href="#/privacy" style="text-decoration:underline">Privacy</a> &middot; <a href="#/terms" style="text-decoration:underline">Terms</a> &middot; <a href="#/blog" style="text-decoration:underline">Blog</a> &middot; <a href="#/admin" style="text-decoration:underline">Admin</a></div></footer>
-<button class="bt fab" id="sgBtn" aria-label="Open the story guide" aria-expanded="false">✨ Story guide</button>
+<footer><div class="wrap">STORYVERSE &middot; original stories to read and listen to &middot; your progress and favourites are saved in this browser &middot; <a href="/about/" style="text-decoration:underline">About</a> &middot; <a href="/contact/" style="text-decoration:underline">Contact</a> &middot; <a href="#/privacy" style="text-decoration:underline">Privacy</a> &middot; <a href="#/terms" style="text-decoration:underline">Terms</a> &middot; <a href="#/blog" style="text-decoration:underline">Blog</a> &middot; <a href="#/admin" style="text-decoration:underline">Admin</a> &middot; <a href="#/uploads" style="text-decoration:underline">Files</a></div></footer>
+<button class="bt fab" id="sgBtn" aria-label="Open the story guide" aria-expanded="false">✨ Find my next read</button>
 <div class="cd sgp" id="sgP" role="dialog" aria-label="Story guide"><div class="sgh"><b>Story guide</b><button class="bt soft" id="sgX" aria-label="Close" style="padding:6px 12px">✕</button></div>
 <div class="sgm" id="sgM" aria-live="polite"></div>
 <div class="qr"><button class="bt soft" data-q="Surprise me">Surprise me</button><button class="bt soft" data-q="Something sad and healing">Sad and healing</button><button class="bt soft" data-q="Make me laugh">Make me laugh</button><button class="bt soft" data-q="Scroll to the shelf">Scroll to shelf</button></div>
@@ -314,7 +328,7 @@ function C(b){return hasCat(b.cat)?CATS[b.cat]:(CATS.casual||Object.values(CATS)
 function toast(m){const e=$("toast");e.textContent=m;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)}
 
 /* ============ PIECES ============ */
-function shelfBook(b){return `<a class="bk" style="${tvars(C(b).t)}" href="#/book/${b.id}" aria-label="${esc(b.title)}"><div class="f"><i>${b.g||C(b).g}</i>${esc(b.title)}</div><div class="s"></div><span class="bkname">${C(b).n}</span></a>`}
+function shelfBook(b){return `<a class="bk" style="${tvars(C(b).t)}" href="#/book/${b.id}" aria-label="${esc(b.title)}"><div class="bk-book"><div class="f"><i>${b.g||C(b).g}</i>${esc(b.title)}</div><div class="s"></div></div><span class="bkname">${esc(b.title)}</span></a>`}
 function card(b){return `<a class="cd bcard" style="${tvars(C(b).t)}" href="#/book/${b.id}"><div class="mcv">${b.g||C(b).g}</div><div><h3>${esc(b.title)}</h3><div class="meta">${esc(b.author)}</div><div class="meta" style="margin:4px 0 8px">${b.ch.length} chapters · ${b.status}</div><span class="ch">${C(b).n}</span></div></a>`}
 function catBar(active){$("cats").innerHTML=`<a href="#/home" class="${active==="home"?"on":""}">All</a>`+Object.entries(CATS).map(([k,c])=>`<a href="#/cat/${k}" class="${active===k?"on":""}">${c.g} ${c.n}</a>`).join("")}
 
@@ -331,9 +345,9 @@ function vHome(){
       <div class="acts"><a class="bt" href="#/read/${f.id}/1">Read now</a><a class="bt soft" href="#/book/${f.id}">Details</a></div></div>
     <div class="stage" id="stage"><div class="tilt" id="tilt" style="${tvars(C(f).t)}"><div class="base"></div><div class="orb"></div><div class="orb b"></div><div class="gl">${f.g}</div><div class="tt">${esc(f.title)}</div><div class="au">STORYVERSE ORIGINAL</div></div></div>
   </div>
-  <section class="blk"><div class="sh"><h2>Pick your mood</h2></div><p class="sub">Tap a floating tile. The whole site changes colour to match the mood.</p>
+  <section class="blk"><div class="sh"><h2>What are you in the mood for?</h2></div><p class="sub">Choose a mood. Find a story that speaks to it.</p>
     <div class="ringwrap"><div class="ring">${Object.entries(CATS).map(([k,c],i)=>`<a class="face" style="${tvars(c.t)};background:${(TH[c.t]||TH.candy).a1};transform:rotateY(${i*(360/NC)}deg) translateZ(${RAD}px)" href="#/cat/${k}"><i>${c.g}</i>${c.n}</a>`).join("")}</div></div></section>
-  <section class="blk"><div class="sh"><h2>On the shelf</h2></div><p class="sub">Every book is a little 3D object. Hover or tap to turn it toward you.</p>
+  <section class="blk"><div class="sh"><h2>On the shelf</h2></div><p class="sub">Take a closer look. Your next read is waiting on the shelf.</p>
     <div class="shelfwrap"><div class="shelf">${BOOKS.map(shelfBook).join("")}</div></div></section>
   <section class="blk"><div class="sh"><h2>All stories</h2></div><div class="grid">${BOOKS.map(card).join("")}</div>
     <div class="cd note">More chapters and more novels in each category are added in stages. This build has ${BOOKS.length} stories and ${BOOKS.reduce((a,b)=>a+b.ch.length,0)} sample chapters, all original.</div></section></div>`}
@@ -438,6 +452,7 @@ function vAdmin(){
   ${BOOKS.map(b=>`<div class="cd arow" style="${tvars(C(b).t)}"><span class="mcv" style="width:44px;height:60px;font-size:1.2rem;border-radius:12px">${b.g||C(b).g}</span>
     <span class="g">${esc(b.title)}<div class="meta">${esc(C(b).n)} · ${b.ch.length} chapter${b.ch.length===1?"":"s"}${b.featured?" · featured":""}${b.published===false?" · draft":""}</div></span>
     <a class="bt soft" href="#/book/${b.id}">View</a><button class="bt soft" onclick="editBook('${b.id}')">Edit</button><button class="bt alt" onclick="delBook('${b.id}')">Delete</button></div>`).join("")||`<p class="sub">No books yet.</p>`}
+  ${vAdminUploads()}
   <h2 style="font-size:1.25rem;margin:30px 0 4px">Categories</h2>
   ${Object.entries(CATS).map(([k,c])=>`<div class="cd arow" style="${tvars(c.t)}"><span class="mcv" style="width:40px;height:40px;font-size:1.1rem;border-radius:50%">${esc(c.g)}</span>
     <span class="g">${esc(c.n)}<div class="meta">${esc(THN[c.t]||c.t)} · ${BOOKS.filter(b=>b.cat===k).length} book(s)</div></span>
@@ -820,10 +835,13 @@ function route(){
   else if(v==="blog"){act="";h=s[1]?vPost(s[1]):vBlog()}
   else if(v==="search"){act="";h=vSearch(safeDec(s.slice(1).join("/")).slice(0,80))}
   else if(v==="library"){act="";h=vLibrary()}
+  else if(v==="uploads"){act="";h=vUploads()}
   else h=v404();
   if(cloudLoading&&["home","cat","book","read","search"].includes(v))h=LOADING;
   applyTheme(theme);catBar(act);$("app").innerHTML=h;
   if(v!=="read"||TT.auto)scrollTo({top:0});bindTilt();onScroll();if(v==="read"&&TT.auto){TT.auto=false;ttsOpen(true)}if(pendScroll){const q=pendScroll;pendScroll=null;setTimeout(()=>{const e=document.querySelector(q);if(e)e.scrollIntoView({behavior:"smooth",block:"start"})},150)}
+  if(v==="uploads")udbAll().then(uplRenderList).catch(()=>{const el=$("uplList");if(el)el.innerHTML=`<p class="sub">Could not load files.</p>`});
+  if(v==="admin"&&adminOK&&!D){setTimeout(()=>{const el=$("uplAdminList");if(!el)return;udbAll().then(files=>{if(!files.length){el.innerHTML=`<p class="sub">No files yet.</p>`;return}el.innerHTML=files.map(f=>`<div class="upfile"><span class="upfi">${uplIcon(f.mime)}</span><div style="flex:1;min-width:0"><div class="upfn">${esc(f.name)}</div><div class="upfm">${uplSize(f.size)}</div></div><div class="upfdl"><button class="bt soft" style="padding:6px 10px;font-size:.75rem" onclick="uplDownload(${f.id})">↓</button><button class="bt alt" style="padding:6px 10px;font-size:.75rem" onclick="uplDelete(${f.id},'${esc(f.name)}')">✕</button></div></div>`).join("")}).catch(()=>{el.innerHTML=`<p class="sub">Storage unavailable.</p>`})},100)}
   seoRoute(v,s);
 }
 /* ============ DARK MODE ============ */
@@ -914,6 +932,72 @@ async function toggleNotif(){
   } else toast("Notifications blocked — allow them in browser settings")
 }
 applyNotifBtn();
+
+/* ============ FILE UPLOADS (IndexedDB, up to 20 MB per file) ============ */
+const UDB_NAME="svc_uploads",UDB_VER=1,UDB_STORE="files";
+let _udb=null;
+function udbOpen(){return new Promise((res,rej)=>{if(_udb)return res(_udb);const r=indexedDB.open(UDB_NAME,UDB_VER);r.onupgradeneeded=e=>{e.target.result.createObjectStore(UDB_STORE,{keyPath:"id",autoIncrement:true})};r.onsuccess=e=>{_udb=e.target.result;res(_udb)};r.onerror=()=>rej(r.error)})}
+function udbTx(mode){return udbOpen().then(db=>db.transaction(UDB_STORE,mode).objectStore(UDB_STORE))}
+function udbAll(){return udbTx("readonly").then(s=>new Promise((res,rej)=>{const r=s.getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+function udbAdd(obj){return udbTx("readwrite").then(s=>new Promise((res,rej)=>{const r=s.add(obj);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+function udbDel(id){return udbTx("readwrite").then(s=>new Promise((res,rej)=>{const r=s.delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)}))}
+function udbGet(id){return udbTx("readonly").then(s=>new Promise((res,rej)=>{const r=s.get(id);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+
+const UPL_MAX=20*1024*1024; // 20 MB
+const UPL_TYPES={"application/pdf":"📄","text/plain":"📝","text/markdown":"📝","application/msword":"📃","application/vnd.openxmlformats-officedocument.wordprocessingml.document":"📃","image/png":"🖼️","image/jpeg":"🖼️","image/gif":"🖼️","image/webp":"🖼️"};
+const UPL_EXTS=".pdf,.txt,.md,.doc,.docx,.png,.jpg,.jpeg,.gif,.webp";
+
+function uplIcon(mime){return UPL_TYPES[mime]||"📎"}
+function uplSize(b){return b>=1048576?(b/1048576).toFixed(1)+" MB":b>=1024?(b/1024).toFixed(0)+" KB":b+" B"}
+function uplSafe(name){return name.replace(/[^a-zA-Z0-9._\- ]/g,"_").slice(0,100)}
+
+function vUploads(){
+  return `<div class="wrap"><section class="blk"><div class="sh"><h1 style="font-size:2rem">Shared Files</h1></div>
+  <p class="sub">Files uploaded here are stored in this browser. Download or view them anytime.</p>
+  <div id="uplList" style="margin:18px 0"><p class="sub" id="uplEmpty">Loading…</p></div>
+  </section></div>`;
+}
+
+function uplRenderList(files){
+  const el=$("uplList");if(!el)return;
+  if(!files.length){el.innerHTML=`<p class="sub">No files uploaded yet. <a href="#/admin">Admin can upload files here.</a></p>`;return}
+  el.innerHTML=files.map(f=>`<div class="upfile"><span class="upfi">${uplIcon(f.mime)}</span>
+  <div style="flex:1;min-width:0"><div class="upfn">${esc(f.name)}</div><div class="upfm">${uplSize(f.size)} · ${new Date(f.ts).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}</div></div>
+  <div class="upfdl"><button class="bt soft" style="padding:6px 12px;font-size:.78rem" onclick="uplDownload(${f.id})">↓ Download</button></div></div>`).join("");
+}
+
+function uplDownload(id){
+  udbGet(id).then(f=>{if(!f)return toast("File not found");
+    const url=URL.createObjectURL(new Blob([f.data],{type:f.mime}));
+    const a=document.createElement("a");a.href=url;a.download=f.name;a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+    toast("Downloading "+f.name)}).catch(()=>toast("Could not load file"))}
+
+function uplDelete(id,name){
+  if(!confirm("Delete \""+name+"\"?"))return;
+  udbDel(id).then(()=>{toast("Deleted");if(D){}else route()}).catch(()=>toast("Could not delete"))}
+
+function uplHandleFiles(files){
+  const arr=Array.from(files);
+  let done=0;
+  arr.forEach(file=>{
+    if(!Object.keys(UPL_TYPES).includes(file.type)&&!UPL_EXTS.split(",").some(e=>file.name.toLowerCase().endsWith(e.replace(".",".")))){toast("File type not allowed: "+file.name);return}
+    if(file.size>UPL_MAX){toast(file.name+" is too large (max 20 MB)");return}
+    const r=new FileReader();
+    r.onload=e=>{
+      udbAdd({name:uplSafe(file.name),mime:file.type||"application/octet-stream",size:file.size,ts:Date.now(),data:e.target.result})
+      .then(()=>{done++;if(done===arr.length){toast(done+" file(s) uploaded ✓");route()}})
+      .catch(err=>{if(err&&err.name==="QuotaExceededError")toast("Storage full — delete some files first");else toast("Upload failed: "+file.name)})};
+    r.readAsArrayBuffer(file)})}
+
+function vAdminUploads(){
+  return `<h2 style="font-size:1.25rem;margin:28px 0 10px">📂 File uploads</h2>
+  <p class="sub" style="margin-bottom:14px">Upload PDF or text files (up to 20 MB each). Stored in this browser. Visitors can download from <a href="#/uploads">#/uploads</a>.</p>
+  <div class="upzone" id="upzone" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="this.classList.remove('drag');uplHandleFiles(event.dataTransfer.files);event.preventDefault()">
+    <input type="file" multiple accept="${UPL_EXTS}" onchange="uplHandleFiles(this.files);this.value=''">
+    <div class="upicon">📁</div><div class="uplabel">Drop files here or tap to browse</div>
+    <div class="upsub">PDF, TXT, DOC, DOCX, images · max 20 MB each</div></div>
+  <div id="uplAdminList" style="margin-top:16px"><p class="sub">Loading…</p></div>`}
 
 addEventListener("hashchange",route);addEventListener("scroll",onScroll,{passive:true});
 route();
