@@ -5,6 +5,13 @@ const ALLOWED_ORIGINS = [
   "https://storyverse.in",
   "https://storyverse-reads.netlify.app",
 ];
+// Also allow any *.netlify.app preview/demo URL
+function isAllowedOrigin(origin) {
+  if (!origin) return false;
+  if (ALLOWED_ORIGINS.includes(origin)) return true;
+  if (/^https:\/\/[a-z0-9-]+\.netlify\.app$/.test(origin)) return true;
+  return false;
+}
 
 const MAX_TEXT_LEN = 4096;
 
@@ -35,7 +42,7 @@ exports.handler = async (event) => {
   const origin = event.headers["origin"] || "";
 
   // Block requests from unknown origins (fix M1: CORS bypass)
-  if (origin && !ALLOWED_ORIGINS.includes(origin)) {
+  if (origin && !isAllowedOrigin(origin)) {
     return {
       statusCode: 403,
       headers: { "Content-Type": "application/json" },
@@ -43,7 +50,7 @@ exports.handler = async (event) => {
     };
   }
 
-  const corsOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+  const corsOrigin = isAllowedOrigin(origin) ? origin : ALLOWED_ORIGINS[0];
 
   const headers = {
     "Access-Control-Allow-Origin": corsOrigin,
