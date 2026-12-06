@@ -126,6 +126,12 @@ textarea.in{resize:vertical;line-height:1.5}
 .tp .st{font-size:.8rem;opacity:.8;margin-top:8px;min-height:1.2em}
 .rbody p.speaking{outline:2px solid var(--a2);outline-offset:6px;border-radius:8px;background:var(--hi)}
 .tp audio{width:100%;margin-top:10px}
+/* Waveform canvas */
+#ttsWave{display:block;width:100%;height:48px;border-radius:12px;margin-top:10px;opacity:0;transition:opacity .4s}
+#ttsWave.on{opacity:1}
+/* Liquid copy button */
+#shCopyBtn{position:relative;overflow:hidden;border:none;background:transparent;padding:0;cursor:pointer;width:100%}
+#shCopyCanvas{display:block;width:100%;height:52px;border-radius:16px}
 /* search, guide, pages */
 .srch{position:relative;padding-top:6px}
 .srch input{margin:0}
@@ -226,7 +232,7 @@ html[data-dm="1"] body{background:var(--bg);color:var(--tx)}
     <a id="shWa" href="#" target="_blank" rel="noopener"><span>💬</span>WhatsApp</a>
     <a id="shIg" href="#" target="_blank" rel="noopener"><span>📸</span>Instagram</a>
     <a id="shTw" href="#" target="_blank" rel="noopener"><span>🐦</span>Twitter/X</a>
-    <button onclick="shCopy()"><span>🔗</span>Copy link</button>
+    <button id="shCopyBtn" onclick="shCopy()"><canvas id="shCopyCanvas" height="104"></canvas></button>
     <button onclick="shNative()"><span>↗</span>More</button>
   </div>
   <button onclick="closeShare()" class="bt soft" style="align-self:center;margin-top:4px">Close</button>
@@ -612,6 +618,7 @@ function ttsPanel(c){
   <button class="bt" id="ttsPlay" onclick="ttsPlay()">▶ Play</button>
   <button class="bt soft" onclick="ttsPause()" id="ttsPauseBtn">⏸ Pause</button>
   <button class="bt soft" onclick="ttsStop()">⏹ Stop</button></div>
+  <canvas id="ttsWave" height="96" aria-hidden="true"></canvas>
   <div class="st" id="ttsSt" role="status"></div>
   ${c.a&&safeUrl(c.a)?"<div class=\"lbl\" style=\"margin-top:14px\">Recorded narration</div><audio controls preload=\"none\" src=\""+esc(safeUrl(c.a))+"\"></audio>":""}</div>`}
 function ttsSt(m){const e=$("ttsSt");if(e)e.textContent=m||""}
@@ -932,6 +939,134 @@ async function toggleNotif(){
   } else toast("Notifications blocked — allow them in browser settings")
 }
 applyNotifBtn();
+
+/* ============ VOICE WAVEFORM ANIMATION ============ */
+const WV={raf:null,phase:0,active:false};
+function waveStart(){
+  const cv=$("ttsWave");if(!cv)return;
+  cv.classList.add("on");
+  WV.active=true;
+  const W=cv.offsetWidth||300,H=cv.offsetHeight||48;
+  cv.width=W*devicePixelRatio;cv.height=H*devicePixelRatio;
+  const ctx=cv.getContext("2d");
+  ctx.scale(devicePixelRatio,devicePixelRatio);
+  const BARS=28,GAP=3,BW=(W-(BARS-1)*GAP)/BARS;
+  const col=getComputedStyle(document.documentElement).getPropertyValue("--a1").trim()||"#4E6BE8";
+  function draw(){
+    if(!WV.active)return;
+    WV.phase+=0.07;
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<BARS;i++){
+      const t=WV.phase+i*0.38;
+      const env=0.55+0.45*Math.sin(t*0.6+1.2);
+      const h=Math.max(4,(H*0.18)+(H*0.68)*Math.abs(Math.sin(t)*env));
+      const x=i*(BW+GAP),y=(H-h)/2;
+      const r=Math.min(BW/2,h/2,6);
+      ctx.beginPath();
+      ctx.roundRect?ctx.roundRect(x,y,BW,h,r):ctx.rect(x,y,BW,h);
+      // Glow gradient
+      const g=ctx.createLinearGradient(0,y,0,y+h);
+      g.addColorStop(0,col+"cc");g.addColorStop(0.5,col);g.addColorStop(1,col+"66");
+      ctx.fillStyle=g;ctx.fill();
+    }
+    WV.raf=requestAnimationFrame(draw);
+  }
+  cancelAnimationFrame(WV.raf);draw();
+}
+function waveStop(){
+  WV.active=false;cancelAnimationFrame(WV.raf);
+  const cv=$("ttsWave");if(cv){cv.classList.remove("on");const ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);}
+}
+// Hook into ttsPlay/ttsStop
+const _origTtsPlay=ttsPlay;
+ttsPlay=function(){_origTtsPlay.apply(this,arguments);setTimeout(()=>{if(TT.on)waveStart()},200)};
+const _origTtsStop=ttsStop;
+ttsStop=function(){_origTtsStop.apply(this,arguments);waveStop()};
+const _origTtsPause=ttsPause;
+ttsPause=function(){_origTtsPause.apply(this,arguments);if(!TT.on)waveStop();else waveStart()};
+
+/* ============ LIQUID COPY ANIMATION ============ */
+const LC={raf:null,state:"idle",prog:0,dpr:1};
+function lcInit(){
+  const cv=$("shCopyCanvas");if(!cv)return;
+  LC.dpr=devicePixelRatio||1;
+  const W=cv.offsetWidth||200,H=52;
+  cv.width=W*LC.dpr;cv.height=H*LC.dpr;
+  const ctx=cv.getContext("2d");ctx.scale(LC.dpr,LC.dpr);
+  LC.W=W;LC.H=H;LC.ctx=ctx;
+  lcDraw(0,"idle");
+}
+function lcDraw(prog,state){
+  const cv=$("shCopyCanvas");if(!cv||!LC.ctx)return;
+  const ctx=LC.ctx,W=LC.W||200,H=LC.H||52;
+  const st=getComputedStyle(document.documentElement);
+  const bg=st.getPropertyValue("--cd").trim()||"#f0ece6";
+  const lo=st.getPropertyValue("--lo").trim()||"rgba(0,0,0,.12)";
+  const hi=st.getPropertyValue("--hi").trim()||"rgba(255,255,255,.8)";
+  const a1=st.getPropertyValue("--a1").trim()||"#4E6BE8";
+  const tx=st.getPropertyValue("--tx").trim()||"#2a2420";
+  ctx.clearRect(0,0,W,H);
+  // Pill background
+  const r=H/2;
+  if(state==="done"){
+    // Green pill
+    ctx.beginPath();ctx.roundRect?ctx.roundRect(0,0,W,H,r):ctx.rect(0,0,W,H);
+    ctx.fillStyle="#22c55e";ctx.fill();
+  } else if(state==="copying"){
+    // Animated fill from left
+    ctx.beginPath();ctx.roundRect?ctx.roundRect(0,0,W,H,r):ctx.rect(0,0,W,H);
+    ctx.fillStyle=bg;ctx.fill();
+    // Fill wave
+    const fw=W*prog;
+    ctx.save();
+    ctx.beginPath();ctx.roundRect?ctx.roundRect(0,0,W,H,r):ctx.rect(0,0,W,H);ctx.clip();
+    ctx.fillStyle=a1;
+    ctx.fillRect(0,0,fw,H);
+    ctx.restore();
+  } else {
+    // Idle neumorphic pill
+    ctx.beginPath();ctx.roundRect?ctx.roundRect(0,0,W,H,r):ctx.rect(0,0,W,H);
+    ctx.fillStyle=bg;ctx.fill();
+    // Shadow
+    ctx.save();ctx.shadowColor=lo;ctx.shadowBlur=8;ctx.shadowOffsetX=3;ctx.shadowOffsetY=3;
+    ctx.beginPath();ctx.roundRect?ctx.roundRect(0,0,W,H,r):ctx.rect(0,0,W,H);ctx.fillStyle=bg;ctx.fill();ctx.restore();
+  }
+  // Icon + text
+  ctx.fillStyle=(state==="copying"&&prog>0.45)||state==="done"?"#fff":tx;
+  ctx.font=`800 13px ${st.getPropertyValue("--sans")||"system-ui,sans-serif"}`;
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  if(state==="done"){ctx.fillText("✓  Copied!",W/2,H/2);}
+  else{ctx.fillText("🔗  Copy link",W/2,H/2);}
+}
+function lcAnimate(){
+  const start=Date.now();
+  LC.state="copying";
+  function step(){
+    const p=Math.min(1,(Date.now()-start)/400);
+    // ease out cubic
+    const e=1-Math.pow(1-p,3);
+    lcDraw(e,"copying");
+    if(p<1){LC.raf=requestAnimationFrame(step);}
+    else{LC.state="done";lcDraw(1,"done");setTimeout(()=>{LC.state="idle";lcDraw(0,"idle")},1800);}
+  }
+  cancelAnimationFrame(LC.raf);step();
+}
+
+// Override shCopy to trigger animation
+const _origShCopy=shCopy;
+shCopy=function(){
+  lcAnimate();
+  // clipboard copy inline (don't close sheet immediately)
+  try{navigator.clipboard.writeText(_shareUrl).catch(()=>fallbackCopy());}catch(e){fallbackCopy();}
+  setTimeout(closeShare,1900);
+};
+
+// Init canvas when share sheet opens
+const _origOpenShare=openShare;
+openShare=function(){
+  _origOpenShare.apply(this,arguments);
+  setTimeout(lcInit,80);
+};
 
 /* ============ FILE UPLOADS (IndexedDB, up to 20 MB per file) ============ */
 const UDB_NAME="svc_uploads",UDB_VER=1,UDB_STORE="files";
