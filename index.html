@@ -53,8 +53,7 @@ header{position:sticky;top:0;z-index:50;padding:12px 0 8px;background:var(--bg);
 .tilt .gl{position:absolute;left:0;right:0;top:36px;text-align:center;font-size:74px;color:#fff;transform:translateZ(70px);text-shadow:4px 6px 0 var(--a1d)}
 .tilt .tt{position:absolute;left:14px;right:14px;top:150px;text-align:center;font-family:var(--serif);font-weight:800;font-size:1.25rem;color:#fff;transform:translateZ(46px)}
 .tilt .au{position:absolute;left:0;right:0;bottom:20px;text-align:center;font-size:.72rem;letter-spacing:.14em;font-weight:800;color:#fff;opacity:.85;transform:translateZ(22px)}
-.tilt .orb{position:absolute;width:46px;height:46px;border-radius:50%;background:var(--a2);box-shadow:inset -4px -4px 8px var(--a2d),inset 4px 4px 8px var(--a2l);right:-14px;top:30px;transform:translateZ(90px)}
-.tilt .orb.b{width:30px;height:30px;left:-10px;top:auto;bottom:70px;right:auto;transform:translateZ(60px);background:#F6C445;box-shadow:inset -3px -3px 6px #c99a1d,inset 3px 3px 6px #fbe08a}
+.tilt .orb{display:none}.tilt .orb.b{display:none}
 /* sections */
 section.blk{padding:34px 0}
 .sh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
@@ -139,8 +138,9 @@ textarea.in{resize:vertical;line-height:1.5}
 .sug.on{display:block}
 .sug a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;font-weight:700;font-size:.88rem}
 .sug a:hover,.sug a:focus{background:var(--bg)}
-.fab{position:fixed;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:120}
-.sgp{position:fixed;right:14px;bottom:134px;width:min(380px,calc(100vw - 28px));max-height:76vh;z-index:130;display:none;flex-direction:column;padding:14px}
+.fab{display:none}
+.fab-inline{display:block;width:100%;margin:18px 0 4px;padding:16px;font-size:1rem;border-radius:18px;text-align:center}
+.sgp{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(440px,100vw);max-height:82vh;z-index:130;display:none;flex-direction:column;padding:14px 16px 20px;border-radius:24px 24px 0 0}
 .sgp.on{display:flex}
 .sgh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .sgm{overflow:auto;flex:1;min-height:120px;max-height:38vh;display:flex;flex-direction:column;gap:8px;padding:4px}
@@ -352,7 +352,8 @@ function vHome(){
     <div class="stage" id="stage"><div class="tilt" id="tilt" style="${tvars(C(f).t)}"><div class="base"></div><div class="orb"></div><div class="orb b"></div><div class="gl">${f.g}</div><div class="tt">${esc(f.title)}</div><div class="au">STORYVERSE ORIGINAL</div></div></div>
   </div>
   <section class="blk"><div class="sh"><h2>What are you in the mood for?</h2></div><p class="sub">Choose a mood. Find a story that speaks to it.</p>
-    <div class="ringwrap"><div class="ring">${Object.entries(CATS).map(([k,c],i)=>`<a class="face" style="${tvars(c.t)};background:${(TH[c.t]||TH.candy).a1};transform:rotateY(${i*(360/NC)}deg) translateZ(${RAD}px)" href="#/cat/${k}"><i>${c.g}</i>${c.n}</a>`).join("")}</div></div></section>
+    <div class="ringwrap"><div class="ring">${Object.entries(CATS).map(([k,c],i)=>`<a class="face" style="${tvars(c.t)};background:${(TH[c.t]||TH.candy).a1};transform:rotateY(${i*(360/NC)}deg) translateZ(${RAD}px)" href="#/cat/${k}"><i>${c.g}</i>${c.n}</a>`).join("")}</div></div>
+    <button class="bt fab-inline" id="sgBtn" aria-label="Open the story guide" aria-expanded="false" onclick="document.getElementById('sgP').classList.toggle('on')">✨ Find my next read</button></section>
   <section class="blk"><div class="sh"><h2>On the shelf</h2></div><p class="sub">Take a closer look. Your next read is waiting on the shelf.</p>
     <div class="shelfwrap"><div class="shelf">${BOOKS.map(shelfBook).join("")}</div></div></section>
   <section class="blk"><div class="sh"><h2>All stories</h2></div><div class="grid">${BOOKS.map(card).join("")}</div>
@@ -640,7 +641,12 @@ async function ttsSpeak(){
       body:JSON.stringify({text:it.s,voice:TT.cfg.voice,speed:TT.cfg.rate})
     });
     if(gen!==TT.gen||!TT.on)return;
-    if(!resp.ok){ttsSt("Voice error — skipping.");TT.i++;setTimeout(()=>ttsSpeak(),300);return}
+    if(!resp.ok){
+      let errMsg="Voice unavailable";
+      try{const e=await resp.json();errMsg=e.error||errMsg}catch(_){}
+      if(resp.status===401||resp.status===500)ttsSt("⚠ TTS API key not set. Ask admin to add OPENAI_API_KEY in Netlify.");
+      else ttsSt("Voice error ("+resp.status+") — skipping paragraph.");
+      TT.i++;setTimeout(()=>ttsSpeak(),400);return}
     const data=await resp.json();
     if(gen!==TT.gen||!TT.on)return;
     const bytes=Uint8Array.from(atob(data.audioContent),c=>c.charCodeAt(0));
@@ -803,12 +809,13 @@ async function sgAsk(msg){
       if(act&&act.type==="scroll"&&SCROLLS.hasOwnProperty(act.target)){const sel=SCROLLS[act.target];if(sel&&document.querySelector(sel))document.querySelector(sel).scrollIntoView({behavior:"smooth"});else if(!sel)scrollTo({top:act.target==="top"?0:document.body.scrollHeight,behavior:"smooth"})}
       return}catch(e){/* fall back to built-in suggestions */}}
   const r=sgLocal(msg);sgAdd("b",r.text,r.links)}
-(function(){const btn=$("sgBtn"),p=$("sgP"),f=$("sgF");if(!btn||!p||!f)return;
-  const toggle=on=>{p.classList.toggle("on",on);btn.setAttribute("aria-expanded",p.classList.contains("on")?"true":"false");if(p.classList.contains("on")){if(!$("sgM").children.length)sgAdd("b","Hi! Tell me how you feel and I will suggest a story, or ask me to open a page or scroll somewhere.");$("sgI").focus()}};
-  btn.addEventListener("click",()=>toggle());$("sgX").addEventListener("click",()=>toggle(false));
-  f.addEventListener("submit",e=>{e.preventDefault();const i=$("sgI"),v=i.value;i.value="";sgAsk(v)});
-  document.querySelectorAll(".qr button").forEach(b=>b.addEventListener("click",()=>sgAsk(b.dataset.q)));
-  addEventListener("keydown",e=>{if(e.key==="Escape")toggle(false)})})();
+function sgToggle(on){const p=$("sgP"),btn=$("sgBtn");if(!p)return;p.classList.toggle("on",on===undefined?!p.classList.contains("on"):on);if(btn)btn.setAttribute("aria-expanded",p.classList.contains("on")?"true":"false");if(p.classList.contains("on")){if(!$("sgM").children.length)sgAdd("b","Hi! Tell me how you feel and I will suggest a story, or ask me to open a page or scroll somewhere.");const i=$("sgI");if(i)i.focus()}}
+document.addEventListener("click",e=>{
+  if(e.target.id==="sgBtn"||e.target.closest("#sgBtn"))sgToggle();
+  if(e.target.id==="sgX"||e.target.closest("#sgX"))sgToggle(false);
+  const qb=e.target.closest(".qr button");if(qb)sgAsk(qb.dataset.q)});
+document.addEventListener("submit",e=>{if(e.target.id==="sgF"){e.preventDefault();const i=$("sgI"),v=i.value.trim();if(v){i.value="";sgAsk(v)}}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")sgToggle(false)});
 
 /* ============ SEO (per-route meta + structured data) ============ */
 function setMeta(sel,attr,val){let e=document.querySelector(sel);if(!e){e=document.createElement("meta");const m=sel.match(/\[([\w:]+)="([^"]+)"\]/);if(m)e.setAttribute(m[1],m[2]);document.head.appendChild(e)}e.setAttribute(attr,val)}
