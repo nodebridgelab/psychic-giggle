@@ -244,7 +244,7 @@ const SITE_NAME="STORYVERSE";
 const CONTACT_EMAIL="nodebridgelabs@gmail.com";  /* shown in the Privacy Policy and Terms */
 const SUPABASE_URL="https://cxgtcopwwmjvcxqiojhc.supabase.co";                      /* for example https://abcdxyz.supabase.co . Leave empty for browser-only demo mode. */
 const SUPABASE_ANON_KEY="sb_publishable_8Oewc7trR1ofL0JNQmNe_Q_b6iqxXPb";                 /* the public "anon" key from Supabase. NEVER the service_role key. */
-const CLOUD=/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(SUPABASE_URL)&&SUPABASE_ANON_KEY.length>20;
+const CLOUD=false; /* password-only admin login for demo; set back to Supabase check for production */
 const BUILTIN_CATS=["casual","romance","mature","business","sad","mystery"];
 
 /* ============ THEMES (one per mood) ============ */
